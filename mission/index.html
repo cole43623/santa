@@ -1,420 +1,366 @@
 <!DOCTYPE html>
 <html lang="it">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Fase Reveal</title>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --primary: #6c5ce7;
-      --secondary: #a29bfe;
-      --accent: #fdcb6e;
-      --bg-dark: #0f0c29;
-      --bg-mid: #302b63;
-      --bg-light: #24243e;
-      --white: #ffffff;
-      --glass: rgba(255, 255, 255, 0.12);
-      --glass-border: rgba(255, 255, 255, 0.2);
-      --shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fase Reveal</title>
+<meta content="Gioco di Capodanno 2027 da passare di telefono in telefono: ogni giocatore scopre in segreto la propria missione (chi, con cosa, in quale situazione). Party game in stile Assassino con eliminazioni, missioni che passano di mano, vincitore finale, grafica neon, aurora animata e fuochi d’artificio.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#070616; --deep:#120d3a; --violet:#7c4dff; --magenta:#ff3d9a; --cyan:#27e3ff; --gold:#ffd166;
+  --text:#f6f4ff; --muted:rgba(246,244,255,.62); --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.16);
+  color-scheme:dark;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#070616;--text:#f6f4ff}}
+:root[data-theme="dark"]{--ink:#070616;--text:#f6f4ff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--ink);color:var(--text);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;position:relative}
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      margin: 0;
-      padding: 0;
-    }
+/* sfondo: aurora + griglia + fuochi */
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:60vmax;height:60vmax;left:-20vmax;top:-18vmax;background:var(--violet)}
+.aurora i:nth-child(2){width:48vmax;height:48vmax;right:-18vmax;top:12vh;background:var(--magenta);opacity:.4;animation-duration:22s;animation-delay:-6s}
+.aurora i:nth-child(3){width:50vmax;height:50vmax;left:10vw;bottom:-26vmax;background:var(--cyan);opacity:.32;animation-duration:26s;animation-delay:-11s}
+.aurora::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse at 50% 40%,#000 20%,transparent 75%)}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(8vw,6vh,0) scale(1.18)}}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 
-    body {
-      font-family: 'Outfit', sans-serif;
-      background: linear-gradient(135deg, var(--bg-dark), var(--bg-mid), var(--bg-light));
-      background-size: 400% 400%;
-      animation: gradientBG 15s ease infinite;
-      color: var(--white);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      align-items: center;
-    }
+/* titolo */
+header{position:relative;z-index:2;width:100%;text-align:center;padding:3.6rem 1rem 0}
+.year-label{display:inline-flex;align-items:center;gap:.6rem;font-size:1rem;font-weight:600;letter-spacing:.32em;color:var(--muted);padding-left:.32em}
+.year-label span{font-size:1.3rem;letter-spacing:0}
+.year{font-size:clamp(5.2rem,27vw,8.6rem);line-height:.9;font-weight:800;letter-spacing:-.05em;background:linear-gradient(100deg,var(--cyan) 0%,#fff 30%,var(--gold) 52%,var(--magenta) 78%,var(--violet) 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 7s linear infinite;filter:drop-shadow(0 0 28px rgba(255,61,154,.35))}
+@keyframes shine{to{background-position:-220% 0}}
 
-    @keyframes gradientBG {
-      0% {
-        background-position: 0% 50%;
-      }
+/* carta */
+.main{position:relative;z-index:2;flex:1;width:100%;max-width:480px;display:flex;align-items:center;justify-content:center;padding:1.4rem 1.2rem 2rem;perspective:1000px}
+.card{position:relative;width:100%;padding:1.6rem 1.4rem 1.4rem;border-radius:34px;background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.04));backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);box-shadow:0 30px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:linear-gradient(140deg,var(--cyan),transparent 35%,transparent 65%,var(--magenta));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+.card.exit{animation:exit .35s cubic-bezier(.5,0,.9,.4) forwards}
+.card.enter{animation:enter .6s cubic-bezier(.2,.9,.25,1)}
+@keyframes exit{to{transform:translateX(120vw) rotate(16deg);opacity:0}}
+@keyframes enter{from{transform:translateX(-120vw) rotate(-16deg);opacity:0}to{transform:none;opacity:1}}
 
-      50% {
-        background-position: 100% 50%;
-      }
+.progress{display:flex;gap:5px;margin-bottom:1.3rem}
+.progress b{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.14);transition:background .4s,box-shadow .4s}
+.progress b.done{background:var(--violet)}
+.progress b.now{background:linear-gradient(90deg,var(--cyan),var(--magenta));box-shadow:0 0 12px var(--magenta)}
+.turn{color:var(--muted);font-size:.95rem;font-weight:600;text-align:center}
+.player-name{display:block;text-align:center;font-size:clamp(2.6rem,13vw,3.5rem);font-weight:800;letter-spacing:-.04em;line-height:1.1;margin:.2rem 0 1.3rem;padding-bottom:.1em;background:linear-gradient(100deg,#fff,#cfc4ff 60%,var(--cyan));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;overflow-wrap:anywhere}
 
-      100% {
-        background-position: 0% 50%;
-      }
-    }
+/* missione */
+.mission{min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:10px;margin-bottom:1.3rem}
+.locked{display:flex;flex-direction:column;gap:10px}
+.locked .ghost{height:84px;border-radius:22px;background:linear-gradient(100deg,rgba(255,255,255,.05) 20%,rgba(255,255,255,.14) 45%,rgba(255,255,255,.05) 70%);background-size:250% 100%;border:1px solid rgba(255,255,255,.07);animation:sweep 2.4s ease-in-out infinite;filter:blur(1.5px)}
+.locked .ghost:nth-child(2){animation-delay:.2s}.locked .ghost:nth-child(3){animation-delay:.4s}
+@keyframes sweep{from{background-position:120% 0}to{background-position:-120% 0}}
+.lock-msg{text-align:center;color:var(--muted);font-size:1.05rem;margin-top:.4rem}
+.lock-msg span{display:block;font-size:2rem;margin-bottom:.2rem}
+.row{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:22px;background:rgba(7,6,22,.45);border:1px solid var(--line);animation:pop .5s cubic-bezier(.2,1.1,.3,1) both;animation-delay:calc(var(--d) * 110ms)}
+.row:nth-child(1){border-color:rgba(255,61,154,.55);background:linear-gradient(120deg,rgba(255,61,154,.2),rgba(7,6,22,.45))}
+.row:nth-child(2){border-color:rgba(39,227,255,.4)}
+.row:nth-child(3){border-color:rgba(255,209,102,.4)}
+.row .ico{flex:none;width:56px;height:56px;border-radius:18px;display:grid;place-items:center;font-size:1.9rem;background:rgba(255,255,255,.08)}
+.row small{display:block;font-size:.85rem;font-weight:600;color:var(--muted);margin-bottom:2px}
+.row strong{display:block;font-size:1.3rem;font-weight:600;line-height:1.25}
+.row:nth-child(1) strong{font-size:1.7rem;font-weight:800;letter-spacing:-.02em}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 
-    header {
-      padding: 2.5rem 1rem;
-      width: 100%;
-      display: flex;
-      justify-content: center;
-      z-index: 10;
-    }
+/* bottoni */
+.buttons{display:flex;flex-direction:column;gap:12px}
+.btn{font:inherit;font-size:1.1rem;font-weight:700;color:var(--text);border:0;border-radius:20px;padding:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .25s cubic-bezier(.2,1.2,.3,1),box-shadow .25s,opacity .25s}
+.btn:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.btn:active:not(:disabled){transform:scale(.97)}
+.btn-main{background:linear-gradient(120deg,var(--violet),var(--magenta));box-shadow:0 10px 30px rgba(255,61,154,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,61,154,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn-ghost{background:var(--glass);border:1px solid var(--line)}
+.btn-ghost:hover:not(:disabled){background:rgba(255,255,255,.14);transform:translateY(-2px)}
+.btn-ghost:disabled{opacity:.3;cursor:not-allowed}
 
-    header h1 {
-      font-size: 2.5rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      background: rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      padding: 1rem 2.5rem;
-      border-radius: 100px;
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow);
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-      white-space: nowrap;
-    }
+/* finestra finale */
+.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:calc(1.2rem + env(safe-area-inset-top,0px)) 1.2rem calc(1.2rem + env(safe-area-inset-bottom,0px));background:rgba(7,6,22,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.overlay.on{display:flex}
+.modal{width:100%;max-width:420px;text-align:center;padding:2.4rem 1.8rem;border-radius:34px;background:linear-gradient(160deg,#241a63,#12103a);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(124,77,255,.3);animation:pop .5s cubic-bezier(.2,1.1,.3,1)}
+.modal .big{font-size:3.4rem;margin-bottom:.4rem}
+.modal h2{font-size:2.3rem;font-weight:800;letter-spacing:-.03em;background:linear-gradient(100deg,var(--gold),var(--magenta));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem}
+.modal p{color:var(--muted);font-size:1.1rem;line-height:1.5;margin-bottom:1.6rem}
+.modal .btn{width:100%;background:#fff;color:var(--ink)}
 
-    .main-container {
-      flex: 1;
-      width: 100%;
-      max-width: 500px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 1.5rem;
-      perspective: 1000px;
-    }
-
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid var(--glass-border);
-      border-radius: 40px;
-      padding: 3rem 2rem;
-      width: 100%;
-      text-align: center;
-      box-shadow: var(--shadow);
-      transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-      position: relative;
-    }
-
-    .player-name {
-      font-size: 3rem;
-      font-weight: 800;
-      margin-bottom: 2rem;
-      background: linear-gradient(to right, #fff, var(--secondary));
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-      letter-spacing: -1px;
-    }
-
-    .secret-info {
-      min-height: 200px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      font-size: 1.25rem;
-      font-weight: 400;
-      line-height: 1.6;
-      margin-bottom: 2.5rem;
-      padding: 2rem;
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 30px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      text-align: left;
-      transition: all 0.4s ease;
-    }
-
-    .secret-info b {
-      color: var(--accent);
-      margin-right: 8px;
-      font-size: 0.9rem;
-      letter-spacing: 1px;
-      opacity: 0.9;
-    }
-
-    .secret-info.revealed {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(253, 203, 110, 0.3);
-      transform: translateY(-5px);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-    }
-
-    .button-group {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    .btn {
-      padding: 1.25rem;
-      border: none;
-      border-radius: 20px;
-      font-size: 1.15rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #4834d4);
-      color: white;
-      box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 8px 25px rgba(108, 92, 231, 0.5);
-    }
-
-    .btn-primary:active {
-      transform: translateY(0) scale(0.98);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.1);
-      color: white;
-      border: 1px solid var(--glass-border);
-    }
-
-    .btn-secondary:not(:disabled):hover {
-      background: rgba(255, 255, 255, 0.2);
-      transform: translateY(-3px);
-    }
-
-    .btn-secondary:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-      filter: grayscale(1);
-    }
-
-    /* Modal Styles */
-    .modal-overlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: rgba(0, 0, 0, 0.8);
-      backdrop-filter: blur(15px);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      z-index: 1000;
-    }
-
-    .modal-content {
-      background: var(--bg-light);
-      border: 1px solid var(--glass-border);
-      color: white;
-      border-radius: 40px;
-      padding: 3rem;
-      text-align: center;
-      width: 90%;
-      max-width: 450px;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-title {
-      font-size: 2rem;
-      font-weight: 800;
-      margin-bottom: 1rem;
-      color: var(--accent);
-    }
-
-    .modal-message {
-      font-size: 1.2rem;
-      opacity: 0.8;
-      margin-bottom: 2rem;
-      line-height: 1.5;
-    }
-
-    .modal-btn {
-      padding: 1.25rem;
-      border: none;
-      border-radius: 100px;
-      font-size: 1.1rem;
-      font-weight: 800;
-      cursor: pointer;
-      background: var(--white);
-      color: var(--bg-dark);
-      width: 100%;
-      transition: all 0.3s ease;
-    }
-
-    .modal-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
-    }
-
-    #titolo span {
-      display: inline-block;
-      animation: bounce 2s alternate infinite;
-    }
-
-    @keyframes bounce {
-      from {
-        transform: translateY(0);
-      }
-
-      to {
-        transform: translateY(-5px);
-      }
-    }
-
-    @media (max-width: 480px) {
-      header h1 {
-        font-size: 1.8rem;
-        padding: 0.8rem 1.5rem;
-      }
-
-      .player-name {
-        font-size: 2.2rem;
-      }
-
-      .card {
-        padding: 2rem 1.5rem;
-      }
-
-      .secret-info {
-        font-size: 1.1rem;
-        padding: 1.5rem;
-      }
-    }
-  </style>
+.fab{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:var(--text);font:inherit;font-weight:600;font-size:.95rem;opacity:.7;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.fab:hover,.fab:focus-visible{opacity:1}
+.fab svg{width:18px;height:18px}
+#sheet .modal{max-height:100%;overflow-y:auto;padding:1.8rem 1.3rem}
+#sheet h2{font-size:1.8rem}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:1rem}
+.modal .list .btn,.modal .btn.sec{background:var(--glass);color:var(--text);border:1px solid var(--line)}
+.modal .btn+.btn{margin-top:10px}
+.modal .list .btn+.btn{margin-top:0}
+.modal .list .btn.out{background:rgba(0,0,0,.55);border-color:rgba(255,255,255,.06);color:rgba(255,255,255,.4)}
+@media (max-width:380px){.card{padding:1.3rem 1rem 1.1rem}.row strong{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
 </head>
-
 <body>
-  <header>
-    <h1><span id="titolo">🎆 Capodanno 2026 🥂</span></h1>
-  </header>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
-  <div class="main-container">
-    <div class="card" id="gameCard">
-      <span class="player-name" id="nome">Caricamento...</span>
+<header>
+  <div class="year-label"><span>🎆</span>Capodanno<span>🥂</span></div>
+  <div class="year" id="titolo">2027</div>
+</header>
 
-      <div class="secret-info" id="richiesta">
-        Clicca RIVELA per vedere la tua missione
-      </div>
+<div class="main">
+  <div class="card" id="gameCard">
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="turn" id="turn">Giocatore 1 di 12</div>
+    <span class="player-name" id="nome">Caricamento...</span>
 
-      <div class="button-group">
-        <button id="btnRivela" class="btn btn-primary" onclick="toggleRivela()">
-          <span id="reveallcon">👁️</span> <span id="revealText">RIVELA</span>
-        </button>
-        <button id="btnPassa" class="btn btn-secondary" onclick="passa()" disabled>
-          <span>➡️</span> PASSA
-        </button>
-      </div>
+    <div class="mission" id="richiesta" aria-live="polite"></div>
+
+    <div class="buttons">
+      <button id="btnRivela" class="btn btn-main" onclick="toggleRivela()">
+        <span id="revealIcon">👁️</span><span id="revealText">Rivela</span>
+      </button>
+      <button id="btnPassa" class="btn btn-ghost" onclick="passa()">
+        <span id="passaText">Passa</span><span>➡️</span>
+      </button>
     </div>
   </div>
+</div>
 
-  <!-- Modal Avviso Votazione -->
-  <div id="voteModal" class="modal-overlay" style="display: none;">
-    <div class="modal-content">
-      <div class="modal-icon"></div>
-      <div class="modal-title">Fine</div>
-      <div class="modal-message">Tutti i giocatori hanno visto il loro obiettivo!
-      </div>
-      <button class="modal-btn" onclick="startVoting()">Ricomincia</button>
-    </div>
+<button class="fab" onclick="openList()" id="fab">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
+  <span id="count">12</span>
+</button>
+
+<div id="sheet" class="overlay" role="dialog" aria-modal="true"><div class="modal" id="sheetBody"></div></div>
+
+<div id="voteModal" class="overlay">
+  <div class="modal">
+    <div class="big">🥂</div>
+    <h2>Fine</h2>
+    <p>Tutti i giocatori hanno visto il loro obiettivo!</p>
+    <button class="btn" onclick="startVoting()">Ricomincia</button>
   </div>
-  <script>
-    let ti = document.getElementById("titolo");
+</div>
 
-    const allPlayers = ["Silvia", "Pivi", "Giadois", "Jo", "Auri", "Ceci", "Elena", "Fabio", "Seme", "Mattia", "Leo", "Ross"]
-    const targetPlayers = ["Giadois", "Silvia", "Seme", "Pivi", "Mattia", "Auri", "Fabio", "Leo", "Ross", "Elena", "Jo", "Ceci"];
-    const weapons = ["con un cucchiaio 🥄", "con un biscotto 🍪", "con una birra 🍺", "con una penna 🖊️", "con la carta igienica 🧻", "con una cover 📱", "con una forchetta 🍴", "con un gioco di Lily 🎲", "con un calzino 🧦", "con un bicchiere 🥛", "con qualcosa di natalizio 🎄", "con una chiave 🔑"];
-    const situations = ["mentre è seduta per terra 🧘", "mentre parla di ingegneria aerospaziale 🚀", "mentre si dice ‘sì’ o ‘no’ 💬", "mentre gioca a tombola 🎱", "mentre beve dell'alcol 🍷", "mentre è in giardino 🌿", "mentre fa gli auguri 🎉", "mentre è in cucina 🍳", "mentre ha un bicchiere in mano 🥃", "mentre ride 😂", "mentre mangia 🍽️", "mentre è distesa sul divano 🛋️"];
-    let output = document.getElementById("nome");
-    let i = 0;
+<script>
+const allPlayers = ['Andrea', 'Auri', 'Cate', 'Elena', 'Elisa', 'Fabio', 'Fede', 'Giada', 'Jo', 'Leo', 'Lorenzo', 'Mattia', 'Pivi', 'Ross', 'Samu Molinari', 'Samu Puca', 'Selva', 'Seme', 'Silvia']
+const targetPlayers = ['Cate', 'Fabio', 'Giada', 'Pivi', 'Samu Puca', 'Silvia', 'Leo', 'Samu Molinari', 'Andrea', 'Ross', 'Elisa', 'Selva', 'Fede', 'Auri', 'Seme', 'Jo', 'Elena', 'Mattia', 'Lorenzo']
+const weapons = ['con la IQOS della Ioana 🚬', 'con un accendino 🔥', 'con un telecomando 📺', "con una chiave dell'auto 🔑", 'con il pandoro portato dalla Pivi 🍰', 'con il telefono di Seme 📱', 'con un addobbo di Natale 🎄', 'con uno spazzolino 🪥', 'con una cosa rossa 🔴', 'con un paio di occhiali 👓', 'con un bicchiere 🥛', 'con il tabacco di Lorenzo 🚬', 'con un cuscino 🛋️', 'con la carta igienica 🧻', 'con una forchetta 🍴', 'con una sciarpa 🧣', 'con un tovagliolo 📃', 'con una penna 🖊️', 'con un mestolo in legno 🥄']
+const situations = ['mentre mangia le lenticchie 🫘', 'mentre sta ridendo 😂', 'mentre balla 💃', "mentre è con entrambi i piedi sull'erba 🌱", 'mentre dice SÌ 🙆', 'mentre gioca a tombola 🎱', 'mentre è in cucina 🍳', 'mentre batte le mani 👏', 'mentre tocca dei capelli 💇', 'mentre canta 🎤', 'mentre sbadiglia 🥱', 'mentre fa una piroetta 🌀', 'mentre dice NO 🙅', 'mentre mangia una fetta di panettone/pandoro 🍰', 'mentre accende un accendino 🔥', 'mentre è fuori a fumare (o con chi sta fumando) 🚬', 'mentre è seduta sul divano 🛋️', 'mentre è vicino a qualcosa di blu 🔵', 'mentre sta brindando 🥂']
 
-    output.textContent = allPlayers[0];
+const $ = id => document.getElementById(id);
+const card = $('gameCard'), nome = $('nome'), rich = $('richiesta');
+const btnRivela = $('btnRivela'), btnPassa = $('btnPassa');
+const revealIcon = $('revealIcon'), revealText = $('revealText'), passaText = $('passaText');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i = 0, isRevealed = false, busy = false;
 
-    if (i === allPlayers.length - 1) {
-      btnPassa.innerHTML = "Ricomincia <span>➡️</span>";
+// separa testo ed emoji finale
+function split(s) {
+  const m = s.match(/\p{Extended_Pictographic}/u);
+  if (!m) return [s, ''];
+  const k = s.indexOf(m[0]);
+  return [s.slice(0, k).trim(), s.slice(k).trim()];
+}
+function row(emoji, label, text, d) {
+  return `<div class="row" style="--d:${d}"><div class="ico">${emoji}</div><div><small>${label}</small><strong>${text}</strong></div></div>`;
+}
+function lockedView() {
+  rich.innerHTML = '<div class="locked"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>' +
+    '<div class="lock-msg"><span>🔒</span>Tocca Rivela per scoprire la tua missione</div>';
+}
+function missionView() {
+  const c = contracts[allPlayers[i]];
+  const [w, we] = split(c.w);
+  const [s, se] = split(c.s);
+  rich.innerHTML = row('🎯', 'Devi far fuori', c.t, 0) + row(we, 'Con cosa', w, 1) + row(se, 'Situazione', s, 2);
+}
+function buildProgress() {
+  $('progress').innerHTML = alive().map(p => { const k = allPlayers.indexOf(p); return `<b class="${k < i ? 'done' : k === i ? 'now' : ''}"></b>`; }).join('');
+}
+function render() {
+  nome.textContent = allPlayers[i];
+  const a = alive();
+  $('turn').textContent = `Giocatore ${a.indexOf(allPlayers[i]) + 1} di ${a.length}`;
+  $('count').textContent = a.length;
+  $('fab').setAttribute('aria-label', `Giocatori in vita: ${a.length}`);
+  buildProgress();
+  lockedView();
+  isRevealed = false;
+  revealText.textContent = 'Rivela';
+  revealIcon.textContent = '👁️';
+  passaText.textContent = allPlayers[i] === a[a.length - 1] ? 'Termina' : 'Passa';
+}
+
+function toggleRivela() {
+  if (isRevealed) {
+    lockedView();
+    revealText.textContent = 'Rivela';
+    revealIcon.textContent = '👁️';
+    isRevealed = false;
+  } else {
+    missionView();
+    revealText.textContent = 'Nascondi';
+    revealIcon.textContent = '🙈';
+    isRevealed = true;
+    try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
+    const r = rich.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 1.1);
+  }
+}
+
+function passa() {
+  if (busy) return;
+  busy = true;
+  card.classList.add('exit');
+  setTimeout(() => {
+    const next = allPlayers.findIndex((p, k) => k > i && !dead.includes(p));
+    const finished = next < 0;
+    i = finished ? allPlayers.indexOf(alive()[0]) : next;
+    render();
+    card.classList.remove('exit');
+    card.classList.add('enter');
+    setTimeout(() => { card.classList.remove('enter'); busy = false; }, 620);
+    if (finished) {
+      $('voteModal').classList.add('on');
+      burst(innerWidth * .3, innerHeight * .35, 1.4);
+      setTimeout(() => burst(innerWidth * .7, innerHeight * .3, 1.4), 250);
     }
+  }, 360);
+}
+function startVoting() { $('voteModal').classList.remove('on'); }
 
-    let rich = document.getElementById("richiesta");
-    const btnRivela = document.getElementById("btnRivela");
-    const btnPassa = document.getElementById("btnPassa");
-    const revealIcon = document.getElementById("reveallcon");
-    const revealText = document.getElementById("revealText");
-    let isRevealed = false;
+/* eliminazioni */
+const KEY = 'capodanno2027';
+const SIG = JSON.stringify([allPlayers, targetPlayers, weapons, situations]);
+let contracts, dead = [];
+const alive = () => allPlayers.filter(p => !dead.includes(p));
+const base = p => { const k = allPlayers.indexOf(p); return { t: targetPlayers[k], w: weapons[k], s: situations[k] }; };
+// la missione di ognuno si ricalcola da chi è fuori, in qualsiasi ordine rientri
+function rebuild() {
+  contracts = {};
+  for (const p of alive()) {
+    let c = base(p);
+    while (dead.includes(c.t)) c = base(c.t);
+    contracts[p] = c;
+  }
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ sig: SIG, dead })); } catch (e) {}
+}
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    // se le liste sono cambiate, la vecchia partita viene ignorata
+    if (d && d.sig === SIG && Array.isArray(d.dead)) dead = d.dead.filter(p => allPlayers.includes(p));
+  } catch (e) {}
+  rebuild();
+  i = allPlayers.indexOf(alive()[0]);
+}
+function sheet(html) {
+  $('sheetBody').innerHTML = html;
+  $('sheet').classList.add('on');
+}
+function closeSheet() { $('sheet').classList.remove('on'); }
+const button = (label, action, cls = '') => `<button class="btn ${cls}" onclick="${action}">${label}</button>`;
+function openList() {
+  if (busy) return;
+  if (isRevealed) toggleRivela();
+  sheet('<h2>Giocatori</h2><p>Tocca un nome per eliminarlo. Quelli scuri sono fuori: toccali per farli rientrare.</p><div class="list">' +
+    allPlayers.map(p => dead.includes(p)
+      ? button('💀 ' + p, `askRevive('${p}')`, 'out')
+      : button(p, alive().length > 1 ? `askKill('${p}')` : 'showWinner()')).join('') + '</div>' +
+    (dead.length ? button('↩️ Annulla ultima eliminazione', 'revive(dead[dead.length - 1])', 'sec') : '') +
+    button('Nuova partita', 'askReset()', 'sec') + button('Chiudi', 'closeSheet()'));
+}
+function askKill(p) {
+  sheet(`<div class="big">💀</div><h2>Eliminare ${p}?</h2><p>La sua missione passa a chi aveva ${p} come bersaglio.</p>` +
+    button('Sì, elimina', `kill('${p}')`) + button('No, torna indietro', 'openList()', 'sec'));
+}
+function askRevive(p) {
+  sheet(`<div class="big">✨</div><h2>Far rientrare ${p}?</h2><p>L’eliminazione viene annullata e le missioni tornano a posto.</p>` +
+    button('Sì, rientra', `revive('${p}')`) + button('No, torna indietro', 'openList()', 'sec'));
+}
+function kill(victim) {
+  const hunter = alive().find(p => p !== victim && contracts[p].t === victim);
+  if (!hunter) return closeSheet();
+  dead.push(victim);
+  rebuild();
+  i = allPlayers.indexOf(hunter);
+  save(); render();
+  if (alive().length === 1) return showWinner();
+  sheet(`<div class="big">📲</div><h2>Passa il telefono a ${hunter}</h2><p>Hai una nuova missione. Guardala senza farti vedere.</p>` +
+    button('Sono ' + hunter, 'closeSheet()'));
+}
+function revive(p) {
+  dead = dead.filter(x => x !== p);
+  rebuild(); save(); render(); openList();
+}
+function showWinner() {
+  sheet(`<div class="big">🏆</div><h2>Vince ${alive()[0]}!</h2><p>Ultima persona in vita. Buon 2027!</p>` +
+    button('Nuova partita', 'reset()') + button('Vedi giocatori', 'openList()', 'sec'));
+  burst(innerWidth * .3, innerHeight * .25, 1.5);
+  setTimeout(() => burst(innerWidth * .7, innerHeight * .2, 1.5), 300);
+}
+function askReset() {
+  sheet('<h2>Nuova partita?</h2><p>Tornano tutti in vita con le missioni iniziali.</p>' +
+    button('Sì, ricomincia', 'reset()') + button('No, torna indietro', 'openList()', 'sec'));
+}
+function reset() {
+  dead = []; rebuild(); i = 0;
+  save(); render(); closeSheet();
+}
 
-    function toggleRivela() {
-      if (isRevealed) {
-        rich.innerHTML = "Clicca RIVELA per vedere il tuo obiettivo";
-        rich.classList.remove('revealed');
-        revealText.textContent = "RIVELA";
-        revealIcon.textContent = "👁️";
-        isRevealed = false;
-      } else {
-        rich.innerHTML = `<b>DEVI FAR FUORI:</b> ${targetPlayers[i]} 👤<br><b>CON COSA:</b> ${weapons[i]} <br><b>SITUAZIONE:</b> ${situations[i]}`;
-        rich.classList.add('revealed');
-        btnPassa.disabled = false;
-        revealText.textContent = "NASCONDI";
-        revealIcon.textContent = "🙈";
-        isRevealed = true;
-      }
-    }
+/* fuochi d'artificio */
+const cv = $('fx'), cx = cv.getContext('2d');
+let W = 0, H = 0, parts = [], running = false;
+const COLORS = [190, 330, 45, 265, 160];
+function size() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = cv.width = innerWidth * d; H = cv.height = innerHeight * d;
+  cx.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener('resize', size); size();
+function burst(x, y, power) {
+  if (reduceMotion) return;
+  const hue = COLORS[Math.floor(Math.random() * COLORS.length)];
+  const n = Math.round(46 * power);
+  for (let k = 0; k < n; k++) {
+    const a = Math.random() * Math.PI * 2, v = (1.5 + Math.random() * 4.2) * power;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, hue: hue + Math.random() * 40 - 20, r: 1.4 + Math.random() * 1.8 });
+  }
+  if (!running) { running = true; requestAnimationFrame(tick); }
+}
+function tick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  cx.globalCompositeOperation = 'lighter';
+  parts = parts.filter(p => p.life > 0);
+  for (const p of parts) {
+    p.x += p.vx; p.y += p.vy; p.vx *= .975; p.vy = p.vy * .975 + .06; p.life -= .014;
+    cx.beginPath();
+    cx.fillStyle = `hsla(${p.hue},100%,65%,${Math.max(p.life, 0)})`;
+    cx.arc(p.x, p.y, p.r * p.life + .3, 0, Math.PI * 2);
+    cx.fill();
+  }
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+// qualche botto di sfondo ogni tanto
+if (!reduceMotion) {
+  setInterval(() => { if (!document.hidden) burst(innerWidth * (.1 + Math.random() * .8), innerHeight * (.08 + Math.random() * .3), .8); }, 3800);
+  setTimeout(() => burst(innerWidth * .5, innerHeight * .15, 1.2), 400);
+}
 
-    function passa() {
-      // Animazione di uscita card
-      const card = document.getElementById('gameCard');
-      card.style.transform = 'translateX(100vw) rotate(20deg)';
-      card.style.opacity = '0';
-
-      setTimeout(() => {
-        i++;
-        if (i >= allPlayers.length) {
-          i = -1;
-          passa();
-          document.getElementById('voteModal').style.display = 'flex';
-        } else {
-          // Reset card pos
-          card.style.transition = 'none';
-          card.style.transform = 'translateX(-100vw) rotate(-20deg)';
-
-          output.textContent = allPlayers[i % allPlayers.length];
-          rich.innerHTML = "Clicca RIVELA per vedere il tuo obiettivo";
-          rich.classList.remove('revealed');
-          btnPassa.disabled = true;
-          isRevealed = false;
-          revealText.textContent = "RIVELA";
-          revealIcon.textContent = "👁️";
-
-          if (i === allPlayers.length - 1) {
-            btnPassa.innerHTML = "Ricomincia <span>➡️</span>";
-          } else {
-            btnPassa.innerHTML = "<span>➡️</span> PASSA";
-          }
-
-          // Animazione rientro
-          setTimeout(() => {
-            card.style.transition = 'transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.6s';
-            card.style.transform = 'translateX(0) rotate(0)';
-            card.style.opacity = '1';
-          }, 50);
-        }
-      }, 300);
-    }
-    function startVoting() {
-      // Nasconde il modal
-      document.getElementById('voteModal').style.display = 'none';
-    }
-  </script>
+load();
+render();
+if (alive().length === 1) showWinner();
+</script>
 </body>
-
 </html>
